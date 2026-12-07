@@ -1684,7 +1684,7 @@ fun supervisor_loop :
   -> (Request -> Response)
   -> List (Pid SupMsg, Tcp.Socket)
   -> Unit
-  needs {Process, Actor SupMsg, Monitor, Timer, Server}
+  needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
 supervisor_loop config listener on_request conns = receive {
   NewConnection sock ->
     if List.length conns >= config.max_connections then {
@@ -1737,7 +1737,7 @@ fun supervisor_loop_streaming :
   -> (StreamingRequest -> Response needs {BodyReader})
   -> List (Pid SupMsg, Tcp.Socket)
   -> Unit
-  needs {Process, Actor SupMsg, Monitor, Timer, Server}
+  needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
 supervisor_loop_streaming config listener on_request conns = receive {
   NewConnection sock ->
     if List.length conns >= config.max_connections then {
@@ -1809,7 +1809,7 @@ drain_loop active deadline_ms = receive {
 #@ orphaned. Returns `Err` with a gen_tcp reason if `listen` fails or the
 #@ initial controlling-process transfer fails.
 pub fun serve : Config -> (Request -> Response) -> Result ShutdownHandle String
-  needs {Process, Actor SupMsg, Monitor, Timer, Server}
+  needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
 serve config on_request = case Tcp.listen config.port 1024 {
   Err e -> Err e
   Ok listener -> {
@@ -1840,7 +1840,7 @@ pub fun serve_streaming :
      Config
   -> (StreamingRequest -> Response needs {BodyReader})
   -> Result ShutdownHandle String
-  needs {Process, Actor SupMsg, Monitor, Timer, Server}
+  needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
 serve_streaming config on_request = case Tcp.listen config.port 1024 {
   Err e -> Err e
   Ok listener -> {
