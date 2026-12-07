@@ -593,7 +593,7 @@ before reaching end-of-body, the response is sent and the connection closes.
 ### serve
 
 ```saga
-fun serve : Config -> (Request -> Response) -> Result ShutdownHandle String needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
+fun serve : Config -> (Request -> Response) -> Result ShutdownHandle String needs {Process {Server}, Server}
 ```
 
 Start the server. Non-blocking: opens the listener, spawns supervisor +
@@ -605,7 +605,7 @@ initial controlling-process transfer fails.
 ### serve_streaming
 
 ```saga
-fun serve_streaming : Config -> (StreamingRequest -> Response needs {BodyReader}) -> Result ShutdownHandle String needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
+fun serve_streaming : Config -> (StreamingRequest -> Response needs {BodyReader}) -> Result ShutdownHandle String needs {Process {Server}, Server}
 ```
 
 Start a server whose handler receives request headers before the body is

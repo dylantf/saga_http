@@ -1500,7 +1500,7 @@ handle_connection_loop config socket peer on_request = case read_until_headers_c
   }
   Err HeaderReadBadRequest -> {
     event! HeadersTooLarge
-    send_response config socket Http1_1 "GET" bad_request
+    let _ = send_response config socket Http1_1 "GET" bad_request
     Tcp.close socket
   }
   Ok data -> case parse_request config socket peer data {
@@ -1513,7 +1513,7 @@ handle_connection_loop config socket peer on_request = case read_until_headers_c
         UnsupportedVersion -> version_not_supported
         BodyReadTimeout -> request_timeout
       }
-      send_response config socket Http1_1 "GET" resp
+      let _ = send_response config socket Http1_1 "GET" resp
       Tcp.close socket
     }
     Ok (req, leftover) -> {
@@ -1554,7 +1554,7 @@ handle_streaming_connection_loop config socket peer on_request = case read_until
   }
   Err HeaderReadBadRequest -> {
     event! HeadersTooLarge
-    send_response config socket Http1_1 "GET" bad_request
+    let _ = send_response config socket Http1_1 "GET" bad_request
     Tcp.close socket
   }
   Ok data -> case parse_request_head config socket peer data {
@@ -1567,7 +1567,7 @@ handle_streaming_connection_loop config socket peer on_request = case read_until
         UnsupportedVersion -> version_not_supported
         BodyReadTimeout -> request_timeout
       }
-      send_response config socket Http1_1 "GET" resp
+      let _ = send_response config socket Http1_1 "GET" resp
       Tcp.close socket
     }
     Ok head -> {
@@ -1809,7 +1809,7 @@ drain_loop active deadline_ms = receive {
 #@ orphaned. Returns `Err` with a gen_tcp reason if `listen` fails or the
 #@ initial controlling-process transfer fails.
 pub fun serve : Config -> (Request -> Response) -> Result ShutdownHandle String
-  needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
+  needs {Process {Server}, Server}
 serve config on_request = case Tcp.listen config.port 1024 {
   Err e -> Err e
   Ok listener -> {
@@ -1840,7 +1840,7 @@ pub fun serve_streaming :
      Config
   -> (StreamingRequest -> Response needs {BodyReader})
   -> Result ShutdownHandle String
-  needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
+  needs {Process {Server}, Server}
 serve_streaming config on_request = case Tcp.listen config.port 1024 {
   Err e -> Err e
   Ok listener -> {
