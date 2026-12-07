@@ -2,7 +2,7 @@
 
 ```saga
 pub fun serve : Config -> (Request -> Response) -> Result ShutdownHandle String
-  needs {Process, Actor SupMsg, Monitor, Timer, Server}
+  needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
 ```
 
 `serve` is **non-blocking**. It listens, spawns a supervisor that

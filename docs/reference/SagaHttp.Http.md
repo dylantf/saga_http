@@ -388,7 +388,7 @@ guessing here would be worse than forcing the caller to be explicit.
 ### stream
 
 ```saga
-fun stream : Int -> List (String, String) -> Unit -> Unit needs {Chunked} -> Response
+fun stream : Int -> List (String, String) -> (Unit -> Unit needs {Chunked}) -> Response
 ```
 
 Build a chunked-streaming response. The producer runs after the response
@@ -398,7 +398,7 @@ user-provided `Content-Length` is stripped (chunked framing replaces it).
 ### websocket
 
 ```saga
-fun websocket : Request -> Unit -> Unit needs {WebSocket.WebSocket} -> Response
+fun websocket : Request -> (Unit -> Unit needs {WebSocket.WebSocket}) -> Response
 ```
 
 Build a WebSocket upgrade response for a validated HTTP request.
@@ -409,7 +409,7 @@ Invalid upgrade requests become `400 Bad Request`. A valid response sends
 ### websocket_with
 
 ```saga
-fun websocket_with : WebSocket.Options -> Request -> Unit -> Unit needs {WebSocket.WebSocket} -> Response
+fun websocket_with : WebSocket.Options -> Request -> (Unit -> Unit needs {WebSocket.WebSocket}) -> Response
 ```
 
 Build a WebSocket upgrade response with explicit runtime options.
@@ -570,7 +570,7 @@ version default (HTTP/1.1: keep-alive, HTTP/1.0: close).
 ### handle_connection
 
 ```saga
-fun handle_connection : Config -> Tcp.Socket -> Request -> Response -> Unit needs {Server}
+fun handle_connection : Config -> Tcp.Socket -> (Request -> Response) -> Unit needs {Server}
 ```
 
 Run the full request/response loop on an accepted socket: resolve the
@@ -583,7 +583,7 @@ your own listener.
 ### handle_streaming_connection
 
 ```saga
-fun handle_streaming_connection : Config -> Tcp.Socket -> StreamingRequest -> Response needs {BodyReader} -> Unit needs {Ref, Server}
+fun handle_streaming_connection : Config -> Tcp.Socket -> (StreamingRequest -> Response needs {BodyReader}) -> Unit needs {Ref, Server}
 ```
 
 Run the request/response loop with headers-first request delivery. Handlers
@@ -593,7 +593,7 @@ before reaching end-of-body, the response is sent and the connection closes.
 ### serve
 
 ```saga
-fun serve : Config -> Request -> Response -> Result ShutdownHandle String needs {Process, Actor SupMsg, Monitor, Timer, Server}
+fun serve : Config -> (Request -> Response) -> Result ShutdownHandle String needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
 ```
 
 Start the server. Non-blocking: opens the listener, spawns supervisor +
@@ -605,7 +605,7 @@ initial controlling-process transfer fails.
 ### serve_streaming
 
 ```saga
-fun serve_streaming : Config -> StreamingRequest -> Response needs {BodyReader} -> Result ShutdownHandle String needs {Process, Actor SupMsg, Monitor, Timer, Server}
+fun serve_streaming : Config -> (StreamingRequest -> Response needs {BodyReader}) -> Result ShutdownHandle String needs {Process {Server}, Actor SupMsg, Monitor, Timer, Server}
 ```
 
 Start a server whose handler receives request headers before the body is
@@ -637,3 +637,4 @@ Blocks the caller until the server's supervisor exits. Useful in `main`
 so the executable doesn't return immediately after `serve`. Returns
 normally on any supervisor exit reason — callers that care about the
 distinction should use `shutdown_and_wait` instead.
+

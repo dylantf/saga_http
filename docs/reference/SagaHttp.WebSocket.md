@@ -237,7 +237,7 @@ Encode an unfragmented server text frame.
 ### run_connection
 
 ```saga
-fun run_connection : Options -> Tcp.Socket -> Unit -> Unit needs {WebSocket} -> Unit
+fun run_connection : Options -> Tcp.Socket -> (Unit -> Unit needs {WebSocket}) -> Unit
 ```
 
 Run a handler with a socket-backed WebSocket effect.
@@ -247,7 +247,7 @@ The socket is closed when the handler returns.
 ### run_connection_with
 
 ```saga
-fun run_connection_with : Options -> Tcp.Socket -> BitString -> Unit -> Unit needs {WebSocket} -> Unit
+fun run_connection_with : Options -> Tcp.Socket -> BitString -> (Unit -> Unit needs {WebSocket}) -> Unit
 ```
 
 Run a handler with already-read WebSocket frame bytes.
